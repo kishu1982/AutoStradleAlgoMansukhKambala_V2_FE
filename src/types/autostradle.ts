@@ -71,6 +71,13 @@ export interface AutoStradle {
   neutralizeTriggerDirection?: "BELOW" | "ABOVE";
   neutralizeCheckIntervalSec?: number;
   neutralizeMaxInvestment?: number;
+  // CE/PE LTP ratio exit
+  exitOnCePeLtpRatio?: boolean;
+  cePeRatioUpper?: number;
+  cePeRatioLower?: number;
+  cePeLtpRatio?: number; // live value written by the RMS into the trade JSON
+  exitStatus?: string;
+  exitReason?: string;
 }
 
 export interface ActiveTradeUnderlyingPrice {
