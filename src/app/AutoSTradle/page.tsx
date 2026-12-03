@@ -997,6 +997,43 @@ export default function AutoStraddlePage() {
                         </div>
                       </div>
                     </div>
+                    {/* CE/PE LTP Ratio Exit Configuration */}
+                    <div className="col-span-full pt-6 border-t border-white/5">
+                      <div className="flex items-center justify-between mb-4">
+                        <p className="text-[9px] uppercase font-black text-gray-500 tracking-[0.2em] flex items-center gap-2">
+                          <Activity className="h-3 w-3" /> CE / PE LTP RATIO
+                          EXIT
+                        </p>
+                        <span
+                          className={cn(
+                            "text-[9px] px-2 py-1 rounded-full font-black uppercase border",
+                            strategy.exitOnCePeLtpRatio
+                              ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20"
+                              : "bg-gray-500/10 text-gray-400 border-gray-500/20",
+                          )}
+                        >
+                          {strategy.exitOnCePeLtpRatio ? "ENABLED" : "DISABLED"}
+                        </span>
+                      </div>
+                      <div className="grid grid-cols-2 gap-3">
+                        <div className="p-3 rounded-xl bg-white/[0.02] border border-white/5">
+                          <p className="text-[8px] text-gray-500 font-black uppercase mb-1">
+                            Exit if ratio &gt;
+                          </p>
+                          <p className="text-sm font-mono font-black text-rose-300">
+                            {strategy.cePeRatioUpper ?? 1.55}
+                          </p>
+                        </div>
+                        <div className="p-3 rounded-xl bg-white/[0.02] border border-white/5">
+                          <p className="text-[8px] text-gray-500 font-black uppercase mb-1">
+                            Exit if ratio &lt;
+                          </p>
+                          <p className="text-sm font-mono font-black text-rose-300">
+                            {strategy.cePeRatioLower ?? 0.66}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
                     {/* Morning Session High/Low (Strategy Specific) */}
                     {highLowData[strategy._id] && (
                       <div className="col-span-full mt-6 pt-6 border-t border-white/5 grid grid-cols-2 gap-4">
@@ -1223,6 +1260,26 @@ export default function AutoStraddlePage() {
                           peLtp > 0
                             ? ceLtp / peLtp
                             : null;
+                        // Ratio the backend actually uses: exit-side livePrice (bid/ask)
+                        const ratioUpper = Number(
+                          strategy.cePeRatioUpper ?? 1.55,
+                        );
+                        const ratioLower = Number(
+                          strategy.cePeRatioLower ?? 0.66,
+                        );
+                        const ratioExitOn = !!strategy.exitOnCePeLtpRatio;
+
+                        const ceExitPx = Number(ceLeg?.livePrice);
+                        const peExitPx = Number(peLeg?.livePrice);
+                        const exitSideRatio =
+                          ceExitPx > 0 && peExitPx > 0
+                            ? ceExitPx / peExitPx
+                            : null;
+
+                        const ratioBreached =
+                          exitSideRatio !== null &&
+                          (exitSideRatio > ratioUpper ||
+                            exitSideRatio < ratioLower);
 
                         return (
                           <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-300">
@@ -1239,6 +1296,12 @@ export default function AutoStraddlePage() {
                                 <span className="text-[10px] px-2 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 font-bold uppercase">
                                   {trade.status || "ACTIVE"}
                                 </span>
+                                {trade.exitStatus === "EXITING" &&
+                                  trade.exitReason && (
+                                    <span className="text-[10px] px-2 py-0.5 rounded bg-red-500/10 border border-red-500/20 text-red-400 font-bold">
+                                      {trade.exitReason}
+                                    </span>
+                                  )}
                               </div>
                               <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs">
                                 <div>
@@ -1576,21 +1639,33 @@ export default function AutoStraddlePage() {
                                     </td> */}
                                     <td className="p-3 text-right font-mono">
                                       <span className="text-gray-500 text-[9px] block">
-                                        CE / PE LTP
+                                        CE / PE LTP | EXIT PX
                                       </span>
-
+                                      <span className="text-gray-300 text-sm">
+                                        {ltpRatio !== null
+                                          ? ltpRatio.toFixed(4)
+                                          : "---"}
+                                      </span>
+                                      <span className="text-gray-500 mx-1">
+                                        /
+                                      </span>
                                       <span
                                         className={cn(
                                           "font-bold text-base transition-all duration-300",
-                                          ltpRatio !== null &&
-                                            (ltpRatio < 0.66 || ltpRatio > 1.5)
+                                          ratioBreached
                                             ? "text-red-500 animate-pulse"
                                             : "text-blue-400",
                                         )}
                                       >
-                                        {ltpRatio !== null
-                                          ? ltpRatio.toFixed(4)
+                                        {exitSideRatio !== null
+                                          ? exitSideRatio.toFixed(4)
                                           : "---"}
+                                      </span>
+                                      <span className="text-[8px] text-gray-500 block">
+                                        band {ratioLower} – {ratioUpper}
+                                        {ratioExitOn
+                                          ? " (exit ON)"
+                                          : " (exit OFF)"}
                                       </span>
                                     </td>
                                     <td

@@ -65,6 +65,10 @@ const emptyStrategy: Partial<AutoStradle> = {
   neutralizeTriggerDirection: "BELOW",
   neutralizeCheckIntervalSec: 10,
   neutralizeMaxInvestment: 150000,
+  // CE/PE LTP ratio exit
+  exitOnCePeLtpRatio: false,
+  cePeRatioUpper: 1.55,
+  cePeRatioLower: 0.66,
 };
 
 export function AutoStradleFormModal({
@@ -118,6 +122,13 @@ export function AutoStradleFormModal({
     const currentLegsCount = formData.legsData?.length || 0;
     if (currentLegsCount !== 2) {
       alert("due to ratio formula you need to add minimum and max 2 legs");
+      return;
+    }
+    if (
+      formData.exitOnCePeLtpRatio &&
+      Number(formData.cePeRatioLower) >= Number(formData.cePeRatioUpper)
+    ) {
+      alert("CE/PE ratio: lower band must be less than upper band");
       return;
     }
 
@@ -747,6 +758,84 @@ export function AutoStradleFormModal({
                     setFormData({
                       ...formData,
                       neutralizeMaxInvestment: parseInt(e.target.value) || 0,
+                    })
+                  }
+                />
+              </div>
+            </div>
+          </div>
+          {/* CE/PE LTP Ratio Exit Configuration */}
+          <div className="md:col-span-3 mt-4 p-5 rounded-2xl border border-white/10 bg-white/[0.02]">
+            <div className="flex items-center justify-between gap-4">
+              <div>
+                <label className="text-sm font-bold text-white">
+                  CE / PE LTP Ratio Exit
+                </label>
+                <p className="text-xs text-gray-400 mt-1">
+                  Exit all trades when CE price / PE price goes above the upper
+                  band or below the lower band.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() =>
+                  setFormData({
+                    ...formData,
+                    exitOnCePeLtpRatio: !formData.exitOnCePeLtpRatio,
+                  })
+                }
+                className={cn(
+                  "relative w-12 h-6 rounded-full transition-colors",
+                  formData.exitOnCePeLtpRatio
+                    ? "bg-emerald-500"
+                    : "bg-gray-600",
+                )}
+              >
+                <span
+                  className={cn(
+                    "absolute top-1 h-4 w-4 rounded-full bg-white transition-all",
+                    formData.exitOnCePeLtpRatio ? "left-7" : "left-1",
+                  )}
+                />
+              </button>
+            </div>
+
+            <div className="mt-5 grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="space-y-2">
+                <label className="text-sm font-medium text-gray-300">
+                  Upper Band (exit if ratio &gt;)
+                </label>
+                <input
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  disabled={!formData.exitOnCePeLtpRatio}
+                  className="flex h-11 w-full rounded-2xl border border-white/10 bg-white/5 px-4 text-sm text-white focus:outline-none focus:ring-2 focus:ring-blue-500/50 disabled:opacity-40"
+                  value={formData.cePeRatioUpper ?? 1.55}
+                  onChange={(e) =>
+                    setFormData({
+                      ...formData,
+                      cePeRatioUpper: parseFloat(e.target.value) || 0,
+                    })
+                  }
+                />
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-sm font-medium text-gray-300">
+                  Lower Band (exit if ratio &lt;)
+                </label>
+                <input
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  disabled={!formData.exitOnCePeLtpRatio}
+                  className="flex h-11 w-full rounded-2xl border border-white/10 bg-white/5 px-4 text-sm text-white focus:outline-none focus:ring-2 focus:ring-blue-500/50 disabled:opacity-40"
+                  value={formData.cePeRatioLower ?? 0.66}
+                  onChange={(e) =>
+                    setFormData({
+                      ...formData,
+                      cePeRatioLower: parseFloat(e.target.value) || 0,
                     })
                   }
                 />
