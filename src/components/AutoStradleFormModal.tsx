@@ -62,6 +62,8 @@ const emptyStrategy: Partial<AutoStradle> = {
   neutralizeDeltaEnabled: false,
   neutralizeLotsPerTrade: 1,
   neutralizeTriggerRatio: 0.91,
+  neutralizeTriggerRatioCe: 0.95,
+  neutralizeTriggerRatioPe: 0.91,
   neutralizeTriggerDirection: "BELOW",
   neutralizeCheckIntervalSec: 10,
   neutralizeMaxInvestment: 150000,
@@ -106,6 +108,15 @@ export function AutoStradleFormModal({
         ) {
           data.underlyingDifference = data.underlying_difference;
         }
+
+        // older configs only have the single common trigger - seed CE/PE from it
+        const legacyTrigger = data.neutralizeTriggerRatio ?? 0.91;
+        if (data.neutralizeTriggerRatioCe == null) {
+          data.neutralizeTriggerRatioCe = legacyTrigger;
+        }
+        if (data.neutralizeTriggerRatioPe == null) {
+          data.neutralizeTriggerRatioPe = legacyTrigger;
+        }
         setFormData({
           ...emptyStrategy,
           ...data,
@@ -129,6 +140,17 @@ export function AutoStradleFormModal({
       Number(formData.cePeRatioLower) >= Number(formData.cePeRatioUpper)
     ) {
       alert("CE/PE ratio: lower band must be less than upper band");
+      return;
+    }
+
+    if (
+      formData.neutralizeDeltaEnabled &&
+      (!(Number(formData.neutralizeTriggerRatioCe) > 0) ||
+        !(Number(formData.neutralizeTriggerRatioPe) > 0))
+    ) {
+      alert(
+        "Neutralize Delta: CE and PE trigger ratios must be greater than 0",
+      );
       return;
     }
 
@@ -631,8 +653,8 @@ export function AutoStradleFormModal({
                   Neutralize Delta
                 </label>
                 <p className="text-xs text-gray-400 mt-1">
-                  Automatically add trades to rebalance the straddle when the
-                  CE/PE ratio crosses the trigger.
+                  Automatically add trades on a leg when its own ratio (leg
+                  value ÷ other leg value) crosses that leg&apos;s trigger.
                 </p>
               </div>
               <button
@@ -681,18 +703,38 @@ export function AutoStradleFormModal({
 
               <div className="space-y-2">
                 <label className="text-sm font-medium text-gray-300">
-                  Trigger Ratio
+                  CE Trigger Ratio
                 </label>
                 <input
                   type="number"
                   step="0.01"
                   disabled={!formData.neutralizeDeltaEnabled}
                   className="flex h-11 w-full rounded-2xl border border-white/10 bg-white/5 px-4 text-sm text-white focus:outline-none focus:ring-2 focus:ring-blue-500/50 disabled:opacity-40"
-                  value={formData.neutralizeTriggerRatio ?? 0.91}
+                  value={formData.neutralizeTriggerRatioCe ?? 0.91}
                   onChange={(e) =>
                     setFormData({
                       ...formData,
-                      neutralizeTriggerRatio: parseFloat(e.target.value) || 0,
+                      neutralizeTriggerRatioCe: parseFloat(e.target.value) || 0,
+                    })
+                  }
+                />
+              </div>
+
+              {/* trigger rations difined  */}
+              <div className="space-y-2">
+                <label className="text-sm font-medium text-gray-300">
+                  PE Trigger Ratio
+                </label>
+                <input
+                  type="number"
+                  step="0.01"
+                  disabled={!formData.neutralizeDeltaEnabled}
+                  className="flex h-11 w-full rounded-2xl border border-white/10 bg-white/5 px-4 text-sm text-white focus:outline-none focus:ring-2 focus:ring-blue-500/50 disabled:opacity-40"
+                  value={formData.neutralizeTriggerRatioPe ?? 0.91}
+                  onChange={(e) =>
+                    setFormData({
+                      ...formData,
+                      neutralizeTriggerRatioPe: parseFloat(e.target.value) || 0,
                     })
                   }
                 />

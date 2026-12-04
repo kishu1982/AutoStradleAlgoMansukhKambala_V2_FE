@@ -68,6 +68,8 @@ export interface AutoStradle {
   neutralizeDeltaEnabled?: boolean;
   neutralizeLotsPerTrade?: number;
   neutralizeTriggerRatio?: number;
+  neutralizeTriggerRatioCe?: number; // NEW
+  neutralizeTriggerRatioPe?: number; // NEW
   neutralizeTriggerDirection?: "BELOW" | "ABOVE";
   neutralizeCheckIntervalSec?: number;
   neutralizeMaxInvestment?: number;

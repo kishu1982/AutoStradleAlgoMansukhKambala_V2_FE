@@ -966,13 +966,21 @@ export default function AutoStraddlePage() {
                             {strategy.neutralizeLotsPerTrade ?? "---"}
                           </p>
                         </div>
-                        <div className="p-3 rounded-xl bg-white/[0.02] border border-white/5">
+                        <div className="p-3 rounded-xl bg-white/[0.02] border border-white/5 col-span-2">
                           <p className="text-[8px] text-gray-500 font-black uppercase mb-1">
-                            Trigger
+                            Trigger (
+                            {strategy.neutralizeTriggerDirection ?? "---"})
                           </p>
                           <p className="text-sm font-mono font-black text-blue-400">
-                            {strategy.neutralizeTriggerDirection ?? "---"}{" "}
-                            {strategy.neutralizeTriggerRatio ?? "---"}
+                            CE{" "}
+                            {strategy.neutralizeTriggerRatioCe ??
+                              strategy.neutralizeTriggerRatio ??
+                              "---"}
+                            <span className="text-gray-600 mx-2">|</span>
+                            PE{" "}
+                            {strategy.neutralizeTriggerRatioPe ??
+                              strategy.neutralizeTriggerRatio ??
+                              "---"}
                           </p>
                         </div>
                         <div className="p-3 rounded-xl bg-white/[0.02] border border-white/5">
@@ -985,7 +993,7 @@ export default function AutoStraddlePage() {
                               : "---"}
                           </p>
                         </div>
-                        <div className="p-3 rounded-xl bg-white/[0.02] border border-white/5 col-span-2">
+                        <div className="p-3 rounded-xl bg-white/[0.02] border border-white/5">
                           <p className="text-[8px] text-gray-500 font-black uppercase mb-1">
                             Max Investment
                           </p>
@@ -1562,6 +1570,28 @@ export default function AutoStraddlePage() {
                                                   ).toFixed(4)
                                                 : "---"}
                                             </span>
+                                            {(() => {
+                                              const trig =
+                                                leg.optionType === "CE"
+                                                  ? (strategy.neutralizeTriggerRatioCe ??
+                                                    strategy.neutralizeTriggerRatio)
+                                                  : (strategy.neutralizeTriggerRatioPe ??
+                                                    strategy.neutralizeTriggerRatio);
+                                              if (
+                                                !strategy.neutralizeDeltaEnabled ||
+                                                trig == null
+                                              )
+                                                return null;
+                                              return (
+                                                <span className="text-[8px] text-gray-500 block">
+                                                  ND{" "}
+                                                  {
+                                                    strategy.neutralizeTriggerDirection
+                                                  }{" "}
+                                                  {trig}
+                                                </span>
+                                              );
+                                            })()}
                                           </td>
                                           <td
                                             className={cn(
