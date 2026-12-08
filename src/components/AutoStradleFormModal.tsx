@@ -54,6 +54,8 @@ const emptyStrategy: Partial<AutoStradle> = {
   ceAmountMultiplier: 1,
   peAmountMultiplier: 1,
   exitRatio: 0.5,
+  exitRatioCe: 0.25,
+  exitRatioPe: 0.3,
   vwapTriggerPercentage: 0.5,
   // NEW: Day High / Low Exit Configuration
   dayHighLowExitEnabled: true,
@@ -117,6 +119,16 @@ export function AutoStradleFormModal({
         if (data.neutralizeTriggerRatioPe == null) {
           data.neutralizeTriggerRatioPe = legacyTrigger;
         }
+
+        // older configs only have the single common exit ratio - seed CE/PE from it
+        const legacyExit = data.exitRatio ?? data.exit_ratio ?? 0.5;
+        if (data.exitRatioCe == null) {
+          data.exitRatioCe = legacyExit;
+        }
+        if (data.exitRatioPe == null) {
+          data.exitRatioPe = legacyExit;
+        }
+
         setFormData({
           ...emptyStrategy,
           ...data,
@@ -131,10 +143,14 @@ export function AutoStradleFormModal({
     e.preventDefault();
 
     const currentLegsCount = formData.legsData?.length || 0;
+
+    // Ensure exactly 2 legs for straddle strategies
     if (currentLegsCount !== 2) {
       alert("due to ratio formula you need to add minimum and max 2 legs");
       return;
     }
+
+    // check for CE/PE ratio exit bands
     if (
       formData.exitOnCePeLtpRatio &&
       Number(formData.cePeRatioLower) >= Number(formData.cePeRatioUpper)
@@ -143,6 +159,7 @@ export function AutoStradleFormModal({
       return;
     }
 
+    // check for neutralize delta trigger ratios
     if (
       formData.neutralizeDeltaEnabled &&
       (!(Number(formData.neutralizeTriggerRatioCe) > 0) ||
@@ -151,6 +168,15 @@ export function AutoStradleFormModal({
       alert(
         "Neutralize Delta: CE and PE trigger ratios must be greater than 0",
       );
+      return;
+    }
+
+    // check for exit ratio
+    if (
+      !(Number(formData.exitRatioCe) > 0) ||
+      !(Number(formData.exitRatioPe) > 0)
+    ) {
+      alert("CE and PE exit ratios must be greater than 0");
       return;
     }
 
@@ -517,18 +543,39 @@ export function AutoStradleFormModal({
 
               <div className="space-y-2">
                 <label className="text-sm font-medium text-gray-300">
-                  Exit Ratio
+                  CE Exit Ratio
                 </label>
                 <input
                   type="number"
                   step="0.01"
+                  min="0"
                   required
                   className="flex h-11 w-full rounded-2xl border border-white/10 bg-white/5 px-4 text-sm text-white focus:outline-none focus:ring-2 focus:ring-blue-500/50 transition-all"
-                  value={formData.exitRatio}
+                  value={formData.exitRatioCe ?? 0.5}
                   onChange={(e) =>
                     setFormData({
                       ...formData,
-                      exitRatio: parseFloat(e.target.value) || 0,
+                      exitRatioCe: parseFloat(e.target.value) || 0,
+                    })
+                  }
+                />
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-sm font-medium text-gray-300">
+                  PE Exit Ratio
+                </label>
+                <input
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  required
+                  className="flex h-11 w-full rounded-2xl border border-white/10 bg-white/5 px-4 text-sm text-white focus:outline-none focus:ring-2 focus:ring-blue-500/50 transition-all"
+                  value={formData.exitRatioPe ?? 0.5}
+                  onChange={(e) =>
+                    setFormData({
+                      ...formData,
+                      exitRatioPe: parseFloat(e.target.value) || 0,
                     })
                   }
                 />

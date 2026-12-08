@@ -47,6 +47,8 @@ export interface AutoStradle {
   ceAmountMultiplier?: number;
   peAmountMultiplier?: number;
   exitRatio?: number;
+  exitRatioCe?: number; // NEW
+  exitRatioPe?: number; // NEW
   // Normalized properties for display robustness
   SymbolName?: string;
   symbol?: string;

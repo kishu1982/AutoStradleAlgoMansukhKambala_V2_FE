@@ -873,8 +873,16 @@ export default function AutoStraddlePage() {
                             <p className="text-[8px] text-gray-500 font-black uppercase">
                               Exit Ratio
                             </p>
-                            <p className="text-lg font-black text-gray-100">
-                              {strategy.exitRatio ??
+                            <p className="text-sm font-mono font-black text-gray-100">
+                              CE{" "}
+                              {strategy.exitRatioCe ??
+                                strategy.exitRatio ??
+                                strategy.exit_ratio ??
+                                1.75}
+                              <span className="text-gray-600 mx-2">|</span>
+                              PE{" "}
+                              {strategy.exitRatioPe ??
+                                strategy.exitRatio ??
                                 strategy.exit_ratio ??
                                 1.75}
                             </p>
@@ -1592,6 +1600,39 @@ export default function AutoStraddlePage() {
                                                 </span>
                                               );
                                             })()}
+                                            {/* exit ration block  */}
+                                            <span className="text-gray-200  text-lg">
+                                              {leg.valueRatio !== undefined &&
+                                              leg.valueRatio !== null
+                                                ? Number(
+                                                    leg.valueRatio,
+                                                  ).toFixed(4)
+                                                : "---"}
+                                            </span>
+                                            {(() => {
+                                              const trig =
+                                                leg.optionType === "CE"
+                                                  ? (strategy.neutralizeTriggerRatioCe ??
+                                                    strategy.neutralizeTriggerRatio)
+                                                  : (strategy.neutralizeTriggerRatioPe ??
+                                                    strategy.neutralizeTriggerRatio);
+                                              if (
+                                                !strategy.neutralizeDeltaEnabled ||
+                                                trig == null
+                                              )
+                                                return null;
+                                              return (
+                                                <span className="text-[8px] text-gray-500 block">
+                                                  ND{" "}
+                                                  {
+                                                    strategy.neutralizeTriggerDirection
+                                                  }{" "}
+                                                  {trig}
+                                                </span>
+                                              );
+                                            })()}
+
+                                            {/* ⬇⬇⬇ ADD THE NEW BLOCK HERE ⬇⬇⬇ */}
                                           </td>
                                           <td
                                             className={cn(
