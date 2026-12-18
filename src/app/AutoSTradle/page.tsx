@@ -767,7 +767,7 @@ export default function AutoStraddlePage() {
                                   UD: {ud > 0 ? "+" : ""}
                                   {ud.toFixed(2)}
                                 </p>
-                                {strategy.vwapValue != null && (
+                                {/* {strategy.vwapValue != null && (
                                   <p className="text-[10px] font-mono text-purple-400 font-bold">
                                     VWAP: {strategy.vwapValue.toFixed(2)}
                                   </p>
@@ -784,7 +784,7 @@ export default function AutoStraddlePage() {
                                       strategy.vwapUpdatedAt,
                                     ).toLocaleTimeString()}
                                   </p>
-                                )}
+                                )} */}
                               </div>
                             );
                           })()}

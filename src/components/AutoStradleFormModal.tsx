@@ -56,7 +56,7 @@ const emptyStrategy: Partial<AutoStradle> = {
   exitRatio: 0.5,
   exitRatioCe: 0.25,
   exitRatioPe: 0.3,
-  vwapTriggerPercentage: 0.5,
+  // vwapTriggerPercentage: 0.5,
   // NEW: Day High / Low Exit Configuration
   dayHighLowExitEnabled: true,
   dayHighLowThresholdPercent: 0.02,
@@ -191,6 +191,7 @@ export function AutoStradleFormModal({
         ltp,
         vwapValue,
         vwapUpdatedAt,
+        vwapTriggerPercentage, // not needed in backend request
         SymbolName,
         symbol,
         tradingSymbol,
@@ -581,7 +582,7 @@ export function AutoStradleFormModal({
                 />
               </div>
 
-              <div className="space-y-2">
+              {/* <div className="space-y-2">
                 <label className="text-sm font-medium text-gray-300">
                   VWAP Trigger (%)
                 </label>
@@ -598,7 +599,7 @@ export function AutoStradleFormModal({
                     })
                   }
                 />
-              </div>
+              </div> */}
 
               {/* Day High / Low Exit Configuration */}
 
